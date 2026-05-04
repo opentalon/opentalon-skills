@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: opentalon/opentalon
+          path: opentalon
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - run: go mod edit -replace github.com/opentalon/opentalon=./opentalon
+      - uses: golangci/golangci-lint-action@v7
+        with:
+          version: v2.7.2
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: opentalon/opentalon
+          path: opentalon
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - run: go mod edit -replace github.com/opentalon/opentalon=./opentalon
+      - run: go test -race -count=1 -v ./...
